@@ -1,21 +1,22 @@
 import os
 
 from fastapi import APIRouter
+from apps.mood.dto import SentimentInDTO, SentimentOutDTO
+from apps.mood.service import OpenAIClient
 
-from openai import response
-
-from apps.mood.dto import SentimentDTO
-
-from src.db.models import Mood
-
-openai = os.getenv('OPENAI_API_KEY')
 
 router = APIRouter(prefix="/mood",tags=['mood'])
 
-@router.get('/analyze',response_model=SentimentDTO)
-async def get_sentiment(req: SentimentDTO ) -> Mood:
-    model = "deepseek/deepseek-chat-v3.1:free"
-    sentiment = response["choices"][0]["message"]["content"]
-    return {"text": req.title, "sentiment": sentiment}
+@router.post('/analyze',response_model=SentimentOutDTO)
+async def analyze_text(
+        req_body: SentimentInDTO
+):
+    client = OpenAIClient()
+    response = await client.analyze_text(req_body.text)
+    sen = response['sentiment']
+    adv = response['advice']
+    return SentimentOutDTO(text=req_body.text, sentiment=sen, advice=adv)
+
+
 
 

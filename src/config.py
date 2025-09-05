@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUETS : int
     REFRESH_TOKEN_EXPIRE_DAYS: int
     SECRET_KEY: str
-    OPEN_API_KEY: str
+    OPENAI_API_KEY: str
 
     model_config = SettingsConfigDict(
         env_file = '.env',
